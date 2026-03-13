@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Smart Water Leak Prediction System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- ========== HEADER / NAV ========== -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <span class="nav-icon">⬡</span>
+      <span class="nav-title">HydroSense<span class="nav-ai">AI</span></span>
+    </div>
+    <nav class="nav-links">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#prediction">AI Predict</a>
+      <a href="#charts">Analytics</a>
+      <a href="#status">Status</a>
+    </nav>
+    <div class="nav-live">
+      <span class="live-dot"></span> LIVE
+    </div>
+  </header>
+
+  <!-- ========== HERO SECTION ========== -->
+  <section class="hero" id="hero">
+    <div class="hero-grid-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Smart City Infrastructure · AI-Powered</div>
+      <h1 class="hero-title">
+        AI-Based Smart<br/>
+        <span class="hero-accent">Water Leak</span><br/>
+        Prediction System
+      </h1>
+      <p class="hero-desc">
+        Real-time pipe health monitoring powered by intelligent sensor fusion and
+        predictive AI logic. Detect anomalies before they become disasters — protecting
+        infrastructure, conserving water, and saving costs across smart cities and homes.
+      </p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-val" id="hero-sensors">12</span>
+          <span class="hero-stat-label">Active Sensors</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-val" id="hero-uptime">99.8%</span>
+          <span class="hero-stat-label">System Uptime</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-val" id="hero-leaks-prevented">47</span>
+          <span class="hero-stat-label">Leaks Prevented</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a href="#dashboard" class="btn-primary">View Dashboard</a>
+        <button class="btn-simulate" id="simulateBtn" onclick="simulateLeak()">⚡ Simulate Leak</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="pipe-diagram" id="pipeDiagram">
+        <svg viewBox="0 0 300 300" class="pipe-svg">
+          <!-- Pipe network SVG illustration -->
+          <defs>
+            <linearGradient id="pipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#0ea5e9;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#06b6d4;stop-opacity:1" />
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Main horizontal pipe -->
+          <rect x="20" y="135" width="260" height="30" rx="6" fill="url(#pipeGrad)" opacity="0.8"/>
+          <!-- Vertical pipe left -->
+          <rect x="60" y="60" width="30" height="135" rx="6" fill="url(#pipeGrad)" opacity="0.7"/>
+          <!-- Vertical pipe right -->
+          <rect x="210" y="135" width="30" height="85" rx="6" fill="url(#pipeGrad)" opacity="0.7"/>
+          <!-- Sensor nodes -->
+          <circle cx="75" cy="80" r="12" fill="#0ea5e9" filter="url(#glow)" class="sensor-node"/>
+          <circle cx="150" cy="150" r="14" fill="#06b6d4" filter="url(#glow)" class="sensor-node pulse-node"/>
+          <circle cx="225" cy="190" r="12" fill="#0ea5e9" filter="url(#glow)" class="sensor-node"/>
+          <!-- Flow arrows -->
+          <text x="100" y="147" fill="#7dd3fc" font-size="18" class="flow-arrow">→</text>
+          <text x="170" y="147" fill="#7dd3fc" font-size="18" class="flow-arrow">→</text>
+          <!-- Leak drop indicator -->
+          <circle cx="150" cy="175" r="6" fill="#ef4444" opacity="0" class="leak-indicator" id="leakDrop"/>
+          <!-- Labels -->
+          <text x="60" y="57" fill="#94a3b8" font-size="9" font-family="Orbitron">NODE A</text>
+          <text x="135" y="195" fill="#94a3b8" font-size="9" font-family="Orbitron">NODE B</text>
+          <text x="210" y="225" fill="#94a3b8" font-size="9" font-family="Orbitron">NODE C</text>
+          <!-- Water flow particles -->
+          <circle class="particle" cx="110" cy="150" r="3" fill="#7dd3fc" opacity="0.7"/>
+          <circle class="particle" cx="130" cy="150" r="2" fill="#38bdf8" opacity="0.5"/>
+          <circle class="particle" cx="160" cy="150" r="3" fill="#7dd3fc" opacity="0.7"/>
+          <circle class="particle" cx="185" cy="150" r="2" fill="#38bdf8" opacity="0.5"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ALERT BANNER ========== -->
+  <div class="alert-banner" id="alertBanner" style="display:none;">
+    <div class="alert-content">
+      <span class="alert-icon">⚠</span>
+      <span id="alertMessage">Warning: Anomaly detected in pipe network!</span>
+      <button onclick="dismissAlert()" class="alert-dismiss">✕</button>
+    </div>
+  </div>
+
+  <!-- ========== SENSOR DASHBOARD ========== -->
+  <section class="section" id="dashboard">
+    <div class="section-header">
+      <h2 class="section-title">Sensor Dashboard</h2>
+      <p class="section-sub">Live readings from pipe network sensors · Updates every 3 seconds</p>
+    </div>
+
+    <div class="sensor-grid">
+
+      <!-- Flow Rate Card -->
+      <div class="sensor-card" id="card-flow">
+        <div class="sensor-card-header">
+          <div class="sensor-icon flow-icon">◎</div>
+          <div class="sensor-info">
+            <div class="sensor-name">Water Flow Rate</div>
+            <div class="sensor-unit">Liters / minute</div>
+          </div>
+          <div class="sensor-status-dot" id="dot-flow"></div>
+        </div>
+        <div class="sensor-value" id="val-flow">--</div>
+        <div class="sensor-bar-wrap">
+          <div class="sensor-bar" id="bar-flow"></div>
+        </div>
+        <div class="sensor-meta">
+          <span>Min: 8 L/min</span>
+          <span>Max: 30 L/min</span>
+        </div>
+      </div>
+
+      <!-- Pressure Card -->
+      <div class="sensor-card" id="card-pressure">
+        <div class="sensor-card-header">
+          <div class="sensor-icon pressure-icon">⊕</div>
+          <div class="sensor-info">
+            <div class="sensor-name">Pipe Pressure</div>
+            <div class="sensor-unit">PSI</div>
+          </div>
+          <div class="sensor-status-dot" id="dot-pressure"></div>
+        </div>
+        <div class="sensor-value" id="val-pressure">--</div>
+        <div class="sensor-bar-wrap">
+          <div class="sensor-bar" id="bar-pressure"></div>
+        </div>
+        <div class="sensor-meta">
+          <span>Min: 20 PSI</span>
+          <span>Max: 80 PSI</span>
+        </div>
+      </div>
+
+      <!-- Humidity Card -->
+      <div class="sensor-card" id="card-humidity">
+        <div class="sensor-card-header">
+          <div class="sensor-icon humidity-icon">💧</div>
+          <div class="sensor-info">
+            <div class="sensor-name">Humidity Level</div>
+            <div class="sensor-unit">Percentage %</div>
+          </div>
+          <div class="sensor-status-dot" id="dot-humidity"></div>
+        </div>
+        <div class="sensor-value" id="val-humidity">--</div>
+        <div class="sensor-bar-wrap">
+          <div class="sensor-bar" id="bar-humidity"></div>
+        </div>
+        <div class="sensor-meta">
+          <span>Min: 20%</span>
+          <span>Max: 100%</span>
+        </div>
+      </div>
+
+      <!-- Temperature Card -->
+      <div class="sensor-card" id="card-temp">
+        <div class="sensor-card-header">
+          <div class="sensor-icon temp-icon">⬡</div>
+          <div class="sensor-info">
+            <div class="sensor-name">Temperature</div>
+            <div class="sensor-unit">Celsius °C</div>
+          </div>
+          <div class="sensor-status-dot" id="dot-temp"></div>
+        </div>
+        <div class="sensor-value" id="val-temp">--</div>
+        <div class="sensor-bar-wrap">
+          <div class="sensor-bar" id="bar-temp"></div>
+        </div>
+        <div class="sensor-meta">
+          <span>Min: 5°C</span>
+          <span>Max: 45°C</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== AI PREDICTION MODULE ========== -->
+  <section class="section" id="prediction">
+    <div class="section-header">
+      <h2 class="section-title">AI Leak Prediction</h2>
+      <p class="section-sub">Rule-based AI engine analyzing multi-sensor patterns for anomaly detection</p>
+    </div>
+
+    <div class="prediction-layout">
+
+      <div class="prediction-main">
+        <!-- Status Orb -->
+        <div class="prediction-orb-wrap">
+          <div class="prediction-orb" id="predictionOrb">
+            <div class="orb-inner">
+              <div class="orb-icon" id="orbIcon">✓</div>
+              <div class="orb-label" id="orbLabel">NORMAL</div>
+            </div>
+            <div class="orb-ring ring1"></div>
+            <div class="orb-ring ring2"></div>
+            <div class="orb-ring ring3"></div>
+          </div>
+        </div>
+
+        <!-- Probability Meter -->
+        <div class="prob-section">
+          <div class="prob-label">Leak Probability</div>
+          <div class="prob-bar-wrap">
+            <div class="prob-bar" id="probBar"></div>
+            <span class="prob-value" id="probValue">0%</span>
+          </div>
+          <div class="prob-scale">
+            <span>Safe</span><span>Warning</span><span>Critical</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Logic Breakdown -->
+      <div class="ai-logic-panel">
+        <div class="ai-logic-title">AI Decision Logic</div>
+        <div class="ai-rule" id="rule-pressure">
+          <span class="rule-icon" id="rule-pressure-icon">○</span>
+          <div>
+            <div class="rule-name">Pressure Analysis</div>
+            <div class="rule-desc" id="rule-pressure-desc">Monitoring for sudden pressure drops</div>
+          </div>
+        </div>
+        <div class="ai-rule" id="rule-humidity">
+          <span class="rule-icon" id="rule-humidity-icon">○</span>
+          <div>
+            <div class="rule-name">Humidity Cross-Check</div>
+            <div class="rule-desc" id="rule-humidity-desc">Correlating humidity spikes with pressure</div>
+          </div>
+        </div>
+        <div class="ai-rule" id="rule-flow">
+          <span class="rule-icon" id="rule-flow-icon">○</span>
+          <div>
+            <div class="rule-name">Flow Rate Stability</div>
+            <div class="rule-desc" id="rule-flow-desc">Checking for erratic flow patterns</div>
+          </div>
+        </div>
+        <div class="ai-rule" id="rule-temp">
+          <span class="rule-icon" id="rule-temp-icon">○</span>
+          <div>
+            <div class="rule-name">Thermal Deviation</div>
+            <div class="rule-desc" id="rule-temp-desc">Temperature within expected bounds</div>
+          </div>
+        </div>
+
+        <div class="ai-verdict" id="aiVerdict">
+          System operating within normal parameters.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== DATA CHARTS ========== -->
+  <section class="section" id="charts">
+    <div class="section-header">
+      <h2 class="section-title">Sensor Analytics</h2>
+      <p class="section-sub">Historical trend visualization across the last 20 readings</p>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-card-title">Pipe Pressure (PSI)</div>
+        <canvas id="pressureChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Water Flow Rate (L/min)</div>
+        <canvas id="flowChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Humidity Level (%)</div>
+        <canvas id="humidityChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Temperature (°C)</div>
+        <canvas id="tempChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SYSTEM STATUS PANEL ========== -->
+  <section class="section" id="status">
+    <div class="section-header">
+      <h2 class="section-title">System Status</h2>
+      <p class="section-sub">Infrastructure health overview and monitoring logs</p>
+    </div>
+
+    <div class="status-layout">
+
+      <div class="status-cards">
+        <div class="status-card">
+          <div class="status-card-icon">🟢</div>
+          <div class="status-card-info">
+            <div class="status-card-label">System Health</div>
+            <div class="status-card-val" id="systemHealth">Operational</div>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-card-icon">🕐</div>
+          <div class="status-card-info">
+            <div class="status-card-label">Last Prediction</div>
+            <div class="status-card-val" id="lastPrediction">--:--:--</div>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-card-icon">📡</div>
+          <div class="status-card-info">
+            <div class="status-card-label">Active Sensors</div>
+            <div class="status-card-val">4 / 4 Online</div>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-card-icon">⚡</div>
+          <div class="status-card-info">
+            <div class="status-card-label">Alerts Today</div>
+            <div class="status-card-val" id="alertsToday">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event Log -->
+      <div class="event-log">
+        <div class="event-log-title">System Event Log</div>
+        <div class="event-list" id="eventLog">
+          <div class="event-entry event-info">
+            <span class="event-time">--:--:--</span>
+            <span class="event-msg">System initializing...</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">HydroSense<span class="nav-ai">AI</span></div>
+      <div class="footer-text">AI-Based Smart Water Leak Prediction System · Built for Smart Cities & Smart Homes</div>
+      <div class="footer-text">Powered by real-time sensor fusion & AI prediction logic</div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
